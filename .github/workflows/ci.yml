@@ -41,6 +41,9 @@ jobs:
         run: ruff check .
       - name: ruff format --check
         run: ruff format --check .
+      # The script that writes the pass/fail table of the test jobs; needs no browser and no demo site
+      - name: Tests of the summary script
+        run: python -m pytest .github/scripts
 
   api:
     name: API tests
