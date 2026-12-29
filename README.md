@@ -20,13 +20,13 @@ and also both together: hybrid tests set up data through the API and check it in
 | Tool | Version | Used for |
 |---|---|---|
 | Python | 3.11+ (CI: 3.12) | language |
-| pytest | 9.1.1 | runner, fixtures, markers, parametrize |
+| pytest | 9.2.0 | runner, fixtures, markers, parametrize |
 | pytest-xdist | 3.8.0 | parallel runs (`-n 4`) |
 | pytest-html | 4.2.0 | HTML report |
-| Playwright + pytest-playwright | 1.64.1 / 0.10.0 | browser tests, `--browser`, screenshots, video, traces |
+| Playwright + pytest-playwright | 1.65.2 / 0.10.0 | browser tests, `--browser`, screenshots, video, traces |
 | requests | 2.34.2 | REST API client |
-| pydantic | 2.14.1 | response contracts (schema checks) |
-| ruff | 0.17.2 | lint and format |
+| pydantic | 2.14.4 | response contracts (schema checks) |
+| ruff | 0.17.6 | lint and format |
 
 ## Project structure
 
@@ -52,7 +52,7 @@ python-pytest-framework
 │   └── demo/                     report demo: fail, skip, xfail on purpose (only with -m demo)
 ├── .github/
 │   ├── workflows/ci.yml          CI pipeline
-│   └── scripts/summary.py        pass/fail table for the GitHub run summary
+│   └── scripts/                  summary.py: pass/fail table for the GitHub run summary, with its tests
 ├── docs/
 │   ├── framework-design.md       why the framework is built this way
 │   └── images/                   report screenshots
@@ -219,7 +219,8 @@ The report demo (`pytest -m demo`) shows:
 `.github/workflows/ci.yml` runs on every push and pull request, every night and on demand. The
 nightly run catches changes to the public site. The jobs are:
 
-1. **lint** runs `ruff check` and `ruff format --check`. The tests only start when the code is clean.
+1. **lint** runs `ruff check` and `ruff format --check`, then the tests of the summary script
+   (`python -m pytest .github/scripts`). The other jobs only start when all of this passes.
 2. **api** runs `pytest -m api -n 2`.
 3. **ui** is a matrix of three jobs: Chromium, Firefox and WebKit. Each one installs only its own
    browser, then runs `pytest -m "ui or e2e" --browser <name> -n 2`. With `fail-fast: false`, a
